@@ -139,7 +139,9 @@ RUN mkdir -p home/egress/tmp home/egress/.cache/xdgr && \
 # copy files
 COPY --from=1 /workspace/egress /bin/
 COPY --from=1 /tini /tini
-COPY build/egress/entrypoint.sh /
+# --chmod: the egress user must be able to run this. Without it the file keeps the
+# build host's mode, and a umask 077 checkout gives root:root 0700 (SRE-8066).
+COPY --chmod=755 build/egress/entrypoint.sh /
 
 # PulseAudio defaults to rlimit-nofile=256. Set it to a more sensible value to avoid
 # hitting a max Chrome instances bottleneck
